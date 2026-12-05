@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    Thin MCP server over the public HTTP API. It deliberately has no reference to Core/Infrastructure:
+    every call goes through the API, so auth, tenant filtering, rate limiting and PII redaction all still apply.
+  -->
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+</Project>

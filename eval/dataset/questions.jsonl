@@ -1,0 +1,28 @@
+{"id":"q01","question":"How many vacation days do full-time employees get per year?","expectedSources":["vacation-policy.pdf"],"lang":"en","tags":["leave","direct"]}
+{"id":"q02","question":"Can I carry over unused vacation days to next year?","expectedSources":["vacation-policy.pdf"],"lang":"en","tags":["leave","direct"]}
+{"id":"q03","question":"How far in advance do I need to request a week of annual leave?","expectedSources":["vacation-policy.pdf"],"lang":"en","tags":["leave","direct"]}
+{"id":"q04","question":"Do I need a doctor's note if I'm sick for two days?","expectedSources":["sick-leave-policy.pdf"],"lang":"en","tags":["sick","direct"]}
+{"id":"q05","question":"I got ill during my holiday. Do I lose those vacation days?","expectedSources":["sick-leave-policy.pdf"],"lang":"en","tags":["sick","cross-policy"]}
+{"id":"q06","question":"How many days a week can I work from home?","expectedSources":["remote-work-policy.pdf"],"lang":"en","tags":["remote","direct"]}
+{"id":"q07","question":"Can I work from another country for a few weeks?","expectedSources":["remote-work-policy.pdf"],"lang":"en","tags":["remote","direct"]}
+{"id":"q08","question":"Is there money for a desk and chair for my home office?","expectedSources":["remote-work-policy.pdf"],"lang":"en","tags":["remote","paraphrase"]}
+{"id":"q09","question":"What is the maximum hotel price per night on a business trip?","expectedSources":["expense-policy.pdf"],"lang":"en","tags":["expenses","table"]}
+{"id":"q10","question":"Am I allowed to fly business class?","expectedSources":["expense-policy.pdf"],"lang":"en","tags":["expenses","direct"]}
+{"id":"q11","question":"What is the deadline for submitting an expense claim?","expectedSources":["expense-policy.pdf"],"lang":"en","tags":["expenses","direct"]}
+{"id":"q12","question":"How long is paid leave for the primary caregiver after a birth?","expectedSources":["parental-leave-policy.pdf"],"lang":"en","tags":["parental","direct"]}
+{"id":"q13","question":"My partner is expecting a baby in spring - how much time off can I take?","expectedSources":["parental-leave-policy.pdf"],"lang":"en","tags":["parental","paraphrase"]}
+{"id":"q14","question":"A supplier sent me a present worth 80 euros. What should I do?","expectedSources":["code-of-conduct.pdf"],"lang":"en","tags":["conduct","paraphrase"]}
+{"id":"q15","question":"How can I report harassment without revealing my name?","expectedSources":["code-of-conduct.pdf"],"lang":"en","tags":["conduct","paraphrase"]}
+{"id":"q16","question":"What is my yearly training budget?","expectedSources":["learning-development-policy.pdf"],"lang":"en","tags":["learning","direct"]}
+{"id":"q17","question":"Will the company pay for my certification exam if I fail the first time?","expectedSources":["learning-development-policy.pdf"],"lang":"en","tags":["learning","direct"]}
+{"id":"q18","question":"Do I have to pay back an expensive course if I resign?","expectedSources":["learning-development-policy.pdf"],"lang":"en","tags":["learning","paraphrase"]}
+{"id":"q19","question":"I clicked a link in a suspicious email and typed my password. What now?","expectedSources":["it-security-policy.pdf"],"lang":"en","tags":["security","paraphrase"]}
+{"id":"q20","question":"Can I use a USB stick to move files between laptops?","expectedSources":["it-security-policy.pdf"],"lang":"en","tags":["security","direct"]}
+{"id":"q21","question":"How long is the probation period for a team lead?","expectedSources":["probation-and-notice-policy.pdf"],"lang":"en","tags":["employment","direct"]}
+{"id":"q22","question":"What notice period applies if I quit after probation?","expectedSources":["probation-and-notice-policy.pdf"],"lang":"en","tags":["employment","paraphrase"]}
+{"id":"q23","question":"What rules apply when I work from a cafe on public Wi-Fi?","expectedSources":["remote-work-policy.pdf","it-security-policy.pdf"],"lang":"en","tags":["security","remote","multi-doc"]}
+{"id":"q24","question":"What is the daily food allowance when I travel abroad for work?","expectedSources":["expense-policy.pdf"],"lang":"en","tags":["expenses","paraphrase"]}
+{"id":"q25","question":"Can I take days off to look after my sick child?","expectedSources":["sick-leave-policy.pdf"],"lang":"en","tags":["sick","paraphrase"]}
+{"id":"q26","question":"Сколько дней отпуска в год положено сотруднику на полной ставке?","expectedSources":["vacation-policy.pdf"],"lang":"ru","tags":["leave","cross-lingual"]}
+{"id":"q27","question":"Нужна ли справка от врача, если я болею три дня?","expectedSources":["sick-leave-policy.pdf"],"lang":"ru","tags":["sick","cross-lingual"]}
+{"id":"q28","question":"Какой лимит на гостиницу в командировке?","expectedSources":["expense-policy.pdf"],"lang":"ru","tags":["expenses","cross-lingual"]}

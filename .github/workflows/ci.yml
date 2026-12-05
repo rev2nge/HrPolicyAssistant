@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege for the GITHUB_TOKEN: the workflow only reads the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore HrPolicyAssistant.slnx
+      - run: dotnet build HrPolicyAssistant.slnx --no-restore -c Release
+      - run: dotnet test HrPolicyAssistant.slnx --no-build -c Release --logger "trx" --collect:"XPlat Code Coverage"
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Commit package-lock.json after the first local `npm install` and switch this to `npm ci`.
+      - run: npm install
+      - run: npx ng build --configuration production
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      # Builds every image of the stack; the `test` target fails the job if a unit test fails.
+      - run: docker build --target test .
+      - run: docker compose build api functions web eval
+
+  # Optional quality gate against a deployed dev environment (needs secrets).
+  # eval:
+  #   needs: dotnet
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-dotnet@v4
+  #       with: { dotnet-version: 10.0.x }
+  #     - run: dotnet run --project eval/HrPolicyAssistant.Eval -- --api ${{ vars.DEV_API_URL }} --tenant northwind --modes hybridSemantic --fail-under 0.85
+  #       env:
+  #         EVAL_BEARER_TOKEN: ${{ secrets.EVAL_BEARER_TOKEN }}

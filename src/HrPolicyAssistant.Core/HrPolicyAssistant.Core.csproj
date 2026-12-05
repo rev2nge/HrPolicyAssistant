@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure domain + algorithms. No Azure SDKs here, so everything in this project is unit-testable. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.Tokenizers" />
+    <PackageReference Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="HrPolicyAssistant.Tests" />
+  </ItemGroup>
+</Project>

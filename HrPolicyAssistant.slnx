@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HrPolicyAssistant.Core/HrPolicyAssistant.Core.csproj" />
+    <Project Path="src/HrPolicyAssistant.Infrastructure/HrPolicyAssistant.Infrastructure.csproj" />
+    <Project Path="src/HrPolicyAssistant.Api/HrPolicyAssistant.Api.csproj" />
+    <Project Path="src/HrPolicyAssistant.Functions/HrPolicyAssistant.Functions.csproj" />
+    <Project Path="src/HrPolicyAssistant.Mcp/HrPolicyAssistant.Mcp.csproj" />
+  </Folder>
+  <Folder Name="/eval/">
+    <Project Path="eval/HrPolicyAssistant.Eval/HrPolicyAssistant.Eval.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HrPolicyAssistant.Tests/HrPolicyAssistant.Tests.csproj" />
+  </Folder>
+</Solution>

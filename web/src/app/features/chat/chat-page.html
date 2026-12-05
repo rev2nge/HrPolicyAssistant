@@ -1,0 +1,51 @@
+<h1>Ask about HR policies</h1>
+<p class="lead">Answers come only from your company's uploaded policies, with a citation for every statement.</p>
+
+<form class="composer card" (submit)="$event.preventDefault(); submit()">
+  <label for="question" class="sr-only">Your question</label>
+  <textarea
+    id="question"
+    #questionInput
+    rows="2"
+    maxlength="1000"
+    placeholder="e.g. How many vacation days can I carry over?"
+    [value]="question()"
+    (input)="question.set($any($event.target).value)"
+    (keydown)="onKeydown($event)"
+  ></textarea>
+  <div class="composer-footer">
+    <span class="muted small">{{ question().length }}/1000 · Enter to send, Shift+Enter for a new line</span>
+    <button class="btn primary" type="submit" [disabled]="busy() || !question().trim()">
+      {{ busy() ? 'Thinking…' : 'Ask' }}
+    </button>
+  </div>
+</form>
+
+@if (turns().length === 0) {
+  <section class="suggestions" aria-label="Example questions">
+    @for (s of suggestions; track s) {
+      <button type="button" class="chip" (click)="ask(s)">{{ s }}</button>
+    }
+  </section>
+}
+
+<section class="turns" aria-live="polite">
+  @for (turn of turns(); track turn.id) {
+    <div class="turn">
+      <div class="question">{{ turn.question }}</div>
+      @switch (turn.state) {
+        @case ('loading') {
+          <div class="card loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span> Searching policies…</div>
+        }
+        @case ('error') {
+          <div class="error-box">{{ turn.error }}</div>
+        }
+        @case ('done') {
+          @if (turn.response; as response) {
+            <app-answer-card [response]="response" [documents]="documents()" />
+          }
+        }
+      }
+    </div>
+  }
+</section>

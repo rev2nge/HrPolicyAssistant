@@ -1,0 +1,61 @@
+<div class="header">
+  <div>
+    <h1>Eval review</h1>
+    <p class="lead">Feedback from employees becomes candidate test cases. Approve the ones with correct expected sources — they are added to the retrieval eval (<code>--include-feedback</code>).</p>
+  </div>
+  <button class="btn" type="button" (click)="exportJsonl()">Export approved (.jsonl)</button>
+</div>
+
+<div class="filters" role="tablist" aria-label="Filter by status">
+  @for (f of filters; track f.label) {
+    <button type="button" role="tab" class="filter" [class.active]="status() === f.value" [attr.aria-selected]="status() === f.value" (click)="setFilter(f.value)">
+      {{ f.label }}
+    </button>
+  }
+</div>
+
+@if (error()) {
+  <div class="error-box">{{ error() }}</div>
+}
+
+@for (c of cases(); track c.id) {
+  <article class="card case">
+    <div class="case-head">
+      <span class="badge" [class.info]="c.origin === 'feedbackPositive'" [class.warn]="c.origin === 'feedbackCorrection'">
+        {{ c.origin === 'feedbackPositive' ? '👍 confirmed answer' : '👎 correction' }}
+      </span>
+      <span class="badge">{{ c.status }}</span>
+      <span class="muted small">{{ c.createdAt | date: 'medium' }}</span>
+    </div>
+
+    <p class="question">{{ c.question }}</p>
+
+    @if (c.referenceAnswer) {
+      <p class="reference"><span class="muted">Suggested answer:</span> {{ c.referenceAnswer }}</p>
+    }
+
+    <fieldset>
+      <legend class="muted small">Expected sources</legend>
+      <div class="docs">
+        @for (doc of documents(); track doc.id) {
+          <label class="doc">
+            <input type="checkbox" [checked]="isSelected(c.id, doc.id)" (change)="toggle(c.id, doc.id, $any($event.target).checked)" [disabled]="c.status === 'approved'" />
+            {{ doc.title }}
+          </label>
+        }
+      </div>
+      @if (documents().length === 0) {
+        <span class="muted small">{{ sourceLabels(c) }}</span>
+      }
+    </fieldset>
+
+    @if (c.status !== 'approved' && c.status !== 'rejected') {
+      <div class="actions">
+        <button class="btn" type="button" (click)="review(c, 'rejected')">Reject</button>
+        <button class="btn primary" type="button" [disabled]="(selection()[c.id] ?? []).length === 0" (click)="review(c, 'approved')">Approve</button>
+      </div>
+    }
+  </article>
+} @empty {
+  <p class="muted">Nothing here yet. Rate a few answers on the Ask page to create candidates.</p>
+}

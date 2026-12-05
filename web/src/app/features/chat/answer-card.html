@@ -1,0 +1,97 @@
+<article class="answer card">
+  <div class="meta">
+    @if (!response().found) {
+      <span class="badge warn">not found in policies</span>
+    } @else if (!response().grounded) {
+      <span class="badge warn">no citations — verify with HR</span>
+    } @else {
+      <span class="badge ok">grounded · {{ response().citations.length }} source(s)</span>
+    }
+    <span class="muted small">{{ response().latencyMs }} ms</span>
+  </div>
+
+  <p class="text">
+    @for (segment of segments(); track $index) {
+      @if (segment.kind === 'text') {
+        <span>{{ segment.text }}</span>
+      } @else {
+        <button
+          type="button"
+          class="cite"
+          [class.active]="highlighted() === segment.number"
+          [attr.aria-label]="'Show source ' + segment.number"
+          (click)="focusCitation(segment.number)"
+        >{{ segment.number }}</button>
+      }
+    }
+  </p>
+
+  @if (citations().length > 0) {
+    <ol class="sources" aria-label="Sources">
+      @for (c of citations(); track c.number) {
+        <li [id]="citationAnchor(c.number)" [class.active]="highlighted() === c.number">
+          <span class="num">{{ c.number }}</span>
+          <div>
+            <div class="source-title">
+              {{ c.title }} <span class="muted">· {{ pages(c.pageStart, c.pageEnd) }}</span>
+            </div>
+            @if (c.section) {
+              <div class="muted small">{{ c.section }}</div>
+            }
+            <blockquote>{{ c.snippet }}</blockquote>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+
+  <footer class="feedback">
+    @switch (feedbackState()) {
+      @case ('sent') {
+        <span class="thanks">{{ feedbackMessage() }}</span>
+      }
+      @case ('error') {
+        <span class="error-box">{{ feedbackMessage() }}</span>
+        <button class="btn small" type="button" (click)="send()">Retry</button>
+      }
+      @default {
+        <span class="muted small">Was this helpful?</span>
+        <button class="btn small" type="button" [class.on]="rating() === 'up'" [disabled]="feedbackState() === 'sending'" (click)="rate('up')" aria-label="Helpful">👍</button>
+        <button class="btn small" type="button" [class.on]="rating() === 'down'" [disabled]="feedbackState() === 'sending'" (click)="rate('down')" aria-label="Not helpful">👎</button>
+      }
+    }
+  </footer>
+
+  @if (feedbackState() === 'editing' || (feedbackState() === 'sending' && rating() === 'down')) {
+    <form class="correction" (submit)="$event.preventDefault(); send()">
+      <label>
+        What was wrong? <span class="muted">(optional)</span>
+        <textarea rows="2" maxlength="2000" [value]="comment()" (input)="comment.set($any($event.target).value)"></textarea>
+      </label>
+      <label>
+        The correct answer <span class="muted">(optional)</span>
+        <textarea rows="3" maxlength="4000" [value]="correction()" (input)="correction.set($any($event.target).value)"></textarea>
+      </label>
+
+      @if (documents().length > 0) {
+        <fieldset>
+          <legend>Which policy should have been used? <span class="muted">(optional)</span></legend>
+          <div class="doc-options">
+            @for (doc of documents(); track doc.id) {
+              <label class="doc-option">
+                <input type="checkbox" [checked]="suggested().has(doc.id)" (change)="toggleSuggested(doc.id, $any($event.target).checked)" />
+                {{ doc.title }}
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+
+      <p class="muted small privacy">Please don't include personal data — emails, phone numbers and IDs are masked automatically before saving.</p>
+      <div class="actions">
+        <button class="btn" type="button" (click)="feedbackState.set('idle'); rating.set(null)">Cancel</button>
+        <button class="btn primary" type="submit" [disabled]="feedbackState() === 'sending'">Send feedback</button>
+      </div>
+    </form>
+  }
+</article>

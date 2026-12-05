@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Cyrillic questions must be printed correctly. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HrPolicyAssistant.Core\HrPolicyAssistant.Core.csproj" />
+  </ItemGroup>
+</Project>

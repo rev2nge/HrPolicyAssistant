@@ -1,0 +1,12 @@
+.upload { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.field.grow { flex: 1; min-width: 220px; }
+.spaced { margin-top: 12px; }
+.list { margin-top: 20px; }
+.list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.title { font-weight: 600; }
+.small { font-size: 12px; }
+.error-text { color: var(--danger); margin-top: 4px; }
+.actions { white-space: nowrap; text-align: right; }
+.actions .btn + .btn { margin-left: 6px; }
+code { background: var(--hover); padding: 1px 5px; border-radius: 4px; }

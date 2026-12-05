@@ -1,0 +1,24 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+
+    "ServiceBus": "Endpoint=sb://localhost;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;",
+    "Ingestion:QueueName": "ingest-documents",
+    "Ingestion:MaxDeliveryCount": "5",
+
+    "ConnectionStrings:Postgres": "Host=localhost;Port=5433;Database=hrassistant;Username=postgres;Password=postgres",
+
+    "Azure:Storage:ConnectionString": "UseDevelopmentStorage=true",
+    "Azure:OpenAI:Endpoint": "https://<your-openai>.openai.azure.com/",
+    "Azure:OpenAI:EmbeddingDeployment": "embedding",
+    "Azure:OpenAI:ChatDeployment": "chat",
+    "Azure:Search:Endpoint": "https://<your-search>.search.windows.net",
+    "Azure:Search:IndexName": "hr-policy-chunks",
+    "Azure:DocumentIntelligence:Endpoint": "https://<your-docintel>.cognitiveservices.azure.com/",
+
+    "Ingestion:RedactPii": "true",
+    "Privacy:Redaction:Allowlist:0": "hr@northwind-labs.example"
+  }
+}

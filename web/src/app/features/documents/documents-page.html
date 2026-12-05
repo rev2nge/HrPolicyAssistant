@@ -1,0 +1,73 @@
+<h1>Policy documents</h1>
+<p class="lead">Upload PDFs. Each one is queued, parsed by Document Intelligence, chunked, embedded and indexed — usually within a minute.</p>
+
+<form #uploadForm class="upload card" (submit)="$event.preventDefault(); upload(uploadForm)">
+  <label class="field">
+    <span>PDF file</span>
+    <input type="file" accept="application/pdf,.pdf" required (change)="pickFile($event)" />
+  </label>
+  <label class="field grow">
+    <span>Title</span>
+    <input type="text" maxlength="300" placeholder="e.g. Vacation Policy" [value]="title()" (input)="title.set($any($event.target).value)" />
+  </label>
+  <button class="btn primary" type="submit" [disabled]="!file() || uploading()">
+    {{ uploading() ? 'Uploading…' : 'Upload' }}
+  </button>
+</form>
+@if (uploadError()) {
+  <div class="error-box spaced">{{ uploadError() }}</div>
+}
+
+<section class="card list">
+  <div class="list-header">
+    <h2>Documents in this tenant</h2>
+    <button class="btn small" type="button" (click)="refresh()">Refresh</button>
+  </div>
+
+  @if (error()) {
+    <div class="error-box">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (documents().length === 0) {
+    <p class="muted">No documents yet. Try the sample PDFs in <code>samples/policies</code>.</p>
+  } @else {
+    <table class="grid">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Pages</th>
+          <th>Chunks</th>
+          <th>Uploaded</th>
+          <th><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (doc of documents(); track doc.id) {
+          <tr>
+            <td>
+              <div class="title">{{ doc.title }}</div>
+              <div class="muted small">{{ doc.fileName }} · {{ doc.sizeBytes / 1024 | number: '1.0-0' }} KB</div>
+              @if (doc.error) {
+                <div class="error-text small">{{ doc.error }}</div>
+              }
+            </td>
+            <td><span [class]="'badge ' + badge(doc.status)">{{ doc.status }}</span></td>
+            <td>{{ doc.pageCount ?? '—' }}</td>
+            <td>{{ doc.chunkCount ?? '—' }}</td>
+            <td class="small">{{ doc.createdAt | date: 'short' }}</td>
+            <td class="actions">
+              <button class="btn small" type="button" (click)="reindex(doc)" [disabled]="doc.status === 'processing'">Re-index</button>
+              <button class="btn small danger" type="button" (click)="remove(doc)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (inFlight()) {
+      <p class="muted small">Ingestion in progress — refreshing every 3 seconds.</p>
+    }
+  }
+</section>

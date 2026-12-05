@@ -1,0 +1,198 @@
+# Whole stack in Docker:
+#
+#   cp .env.example .env            # fill the 3 Azure endpoints (+ keys or a service principal)
+#   docker compose up --build -d    # UI http://localhost:4200 · API http://localhost:5080
+#   docker compose run --rm seed    # upload the 9 sample policy PDFs
+#   docker compose run --rm eval    # retrieval eval → eval/results/
+#
+# Only dependencies (to run API/Function from the IDE):
+#   docker compose up -d postgres azurite servicebus
+#
+# Azure OpenAI, AI Search and Document Intelligence have no emulators, so they are real Azure services.
+
+name: hr-policy-assistant
+
+x-azurite-connection: &azurite-connection "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;TableEndpoint=http://azurite:10002/devstoreaccount1;"
+x-servicebus-connection: &servicebus-connection "Endpoint=sb://servicebus;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;"
+
+# Settings shared by the API and the Function (ASP.NET-style keys: "__" = ":").
+x-app-environment: &app-environment
+  ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=hrassistant;Username=postgres;Password=postgres"
+  Postgres__UseEntraAuth: "false"
+  Azure__Storage__ConnectionString: *azurite-connection
+  Azure__ServiceBus__ConnectionString: *servicebus-connection
+  Azure__OpenAI__Endpoint: ${AZURE_OPENAI_ENDPOINT:-}
+  Azure__OpenAI__BaseUrl: ${OPENAI_BASE_URL:-}          # e.g. http://ollama:11434/v1/ for the free local mode
+  Azure__OpenAI__ApiKey: ${AZURE_OPENAI_API_KEY:-}
+  Azure__OpenAI__ChatBaseUrl: ${CHAT_BASE_URL:-}        # optional chat-only provider, e.g. https://api.anthropic.com/v1/
+  Azure__OpenAI__ChatApiKey: ${CHAT_API_KEY:-}
+  Azure__OpenAI__ChatDeployment: ${AZURE_OPENAI_CHAT_DEPLOYMENT:-chat}
+  Azure__OpenAI__EmbeddingDeployment: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-embedding}
+  Azure__Search__Endpoint: ${AZURE_SEARCH_ENDPOINT:-}
+  Azure__Search__ApiKey: ${AZURE_SEARCH_API_KEY:-}
+  Azure__Search__IndexName: ${AZURE_SEARCH_INDEX:-hr-policy-chunks}
+  Azure__DocumentIntelligence__Endpoint: ${AZURE_DOCINTEL_ENDPOINT:-}
+  Azure__DocumentIntelligence__ApiKey: ${AZURE_DOCINTEL_API_KEY:-}
+  Ingestion__QueueName: ingest-documents
+  Ingestion__MaxDeliveryCount: "5"
+  Ingestion__EmbeddingDimensions: ${EMBEDDING_DIMENSIONS:-1536}   # must match the embedding model (bge-m3: 1024)
+  Rag__Mode: ${RAG_MODE:-HybridSemantic}
+  # Keyless alternative: a service principal picked up by DefaultAzureCredential (EnvironmentCredential).
+  AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
+  AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+  AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET:-}
+
+# Host ports are bound to 127.0.0.1: in Development the API trusts X-Dev-* headers and Postgres uses a
+# well-known password, so nothing here may be reachable from the local network. Set BIND_ADDRESS=0.0.0.0
+# in .env only if you know why.
+services:
+  # ---------------- application ----------------
+
+  web:
+    build:
+      context: ./web
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-4200}:8080"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: api
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-5080}:8080"]
+    environment:
+      <<: *app-environment
+      ASPNETCORE_ENVIRONMENT: Development   # enables header-based dev auth (X-Dev-Tenant/User/Roles) and /openapi
+    depends_on:
+      postgres: { condition: service_healthy }
+      azurite: { condition: service_started }
+      servicebus: { condition: service_started }
+    restart: unless-stopped
+
+  mcp:
+    build:
+      context: .
+      target: mcp
+    image: hr-policy-assistant-mcp
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${MCP_PORT:-5090}:8080"]   # Streamable HTTP endpoint: http://localhost:5090/mcp
+    environment:
+      HrApi__BaseUrl: http://api:8080/
+      HrApi__DefaultTenant: ${SEED_TENANT:-northwind}
+    depends_on: [api]
+    restart: unless-stopped
+
+  functions:
+    build:
+      context: .
+      target: functions
+    environment:
+      <<: *app-environment
+      AzureWebJobsStorage: *azurite-connection
+      ServiceBus: *servicebus-connection   # connection name used by the Service Bus trigger
+    depends_on:
+      postgres: { condition: service_healthy }
+      azurite: { condition: service_started }
+      servicebus: { condition: service_started }
+      api: { condition: service_started }  # the API creates the DB schema and the search index on start
+    restart: unless-stopped
+
+  # ---------------- local emulators ----------------
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hrassistant
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5433}:5432"]   # 5433 on the host: 5432 is often taken by a local PostgreSQL
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hrassistant"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data --skipApiVersionCheck --loose
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${AZURITE_BLOB_PORT:-10000}:10000", "${BIND_ADDRESS:-127.0.0.1}:${AZURITE_QUEUE_PORT:-10001}:10001", "${BIND_ADDRESS:-127.0.0.1}:${AZURITE_TABLE_PORT:-10002}:10002"]
+    volumes: [azurite:/data]
+
+  servicebus:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
+    environment:
+      SQL_SERVER: mssql
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Local_Dev_Only_Pa55!}
+      ACCEPT_EULA: "Y"
+    volumes:
+      - ./docker/servicebus-config.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${SERVICEBUS_PORT:-5672}:5672"]
+    depends_on: [mssql]
+    restart: unless-stopped   # the emulator exits if SQL Server isn't ready yet
+
+  # Backing store of the Service Bus emulator (Azure SQL Edge is retired; SQL Server 2022 is amd64-only —
+  # on Apple Silicon Docker Desktop runs it under emulation).
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Local_Dev_Only_Pa55!}
+
+  # ---------------- free local LLM (profile "local-llm") ----------------
+  #   docker compose --profile local-llm up -d
+  # Replaces Azure OpenAI with Ollama: chat + embeddings run on your machine, no keys, no cost.
+
+  ollama:
+    profiles: [local-llm]
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "8192"   # the RAG prompt is ~3k tokens; the default window can be too small
+      OLLAMA_KEEP_ALIVE: "30m"
+    volumes: [ollama:/root/.ollama]
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:${OLLAMA_PORT:-11434}:11434"]
+    restart: unless-stopped
+
+  # Pulls the models once (they stay in the "ollama" volume), then exits.
+  ollama-models:
+    profiles: [local-llm]
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["sh", "-c", "sleep 5 && ollama pull ${AZURE_OPENAI_CHAT_DEPLOYMENT:-qwen2.5:7b} && ollama pull ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-bge-m3}"]
+    depends_on: [ollama]
+    restart: "no"
+
+  # ---------------- one-off tools (profile "tools": not started by `up`) ----------------
+
+  seed:
+    profiles: [tools]
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "/seed.sh"]
+    environment:
+      API_URL: http://api:8080
+      SEED_TENANT: ${SEED_TENANT:-northwind}
+    volumes:
+      - ./docker/seed.sh:/seed.sh:ro
+      - ./samples/policies:/samples:ro
+    depends_on: [api]
+
+  eval:
+    profiles: [tools]
+    build:
+      context: .
+      target: eval
+    command: ["--api", "http://api:8080", "--tenant", "${SEED_TENANT:-northwind}", "--modes", "${EVAL_MODES:-keyword,vector,hybrid,hybridSemantic}", "--k", "5"]
+    volumes:
+      - ./eval:/work/eval   # dataset in, results out (eval/results/)
+    depends_on: [api]
+
+  tests:
+    profiles: [tools]
+    build:
+      context: .
+      target: test
+
+volumes:
+  pgdata:
+  azurite:
+  ollama:

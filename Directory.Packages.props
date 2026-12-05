@@ -1,0 +1,68 @@
+<Project>
+  <!--
+    Central package management: every PackageReference version lives here.
+    Versions were pinned without network access to NuGet. If restore reports NU1102 or NU1603,
+    bump the package to the latest stable version (see: dotnet list package, option outdated).
+    Note: XML comments must not contain a double hyphen, otherwise restore silently skips this file.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Lets the PackageVersion entries below also pin *transitive* packages (used for security fixes). -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <!-- One .NET 10 servicing patch for ASP.NET Core, EF Core and Microsoft.Extensions.*.
+         Must be >= what Microsoft.Extensions.AI depends on, otherwise restore fails with NU1605 (downgrade). -->
+    <DotNetServicingVersion>10.0.14</DotNetServicingVersion>
+  </PropertyGroup>
+  <ItemGroup Label="Azure SDK">
+    <PackageVersion Include="Azure.Identity" Version="1.17.0" />
+    <PackageVersion Include="Azure.Storage.Blobs" Version="12.23.0" />
+    <PackageVersion Include="Azure.Messaging.ServiceBus" Version="7.18.4" />
+    <PackageVersion Include="Azure.Search.Documents" Version="11.6.0" />
+    <PackageVersion Include="Azure.AI.DocumentIntelligence" Version="1.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Azure" Version="1.9.0" />
+  </ItemGroup>
+  <ItemGroup Label="AI">
+    <!-- Official OpenAI SDK against the Azure OpenAI v1 endpoint (replaces Azure.AI.OpenAI, whose last stable
+         release is built against an older OpenAI SDK than Microsoft.Extensions.AI.OpenAI requires). -->
+    <PackageVersion Include="OpenAI" Version="2.14.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI" Version="10.11.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+    <PackageVersion Include="Microsoft.ML.Tokenizers" Version="1.0.2" />
+    <PackageVersion Include="Microsoft.ML.Tokenizers.Data.Cl100kBase" Version="1.0.2" />
+  </ItemGroup>
+  <ItemGroup Label="ASP.NET Core / EF Core">
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(DotNetServicingVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(DotNetServicingVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(DotNetServicingVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(DotNetServicingVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="$(DotNetServicingVersion)" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="$(DotNetServicingVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(DotNetServicingVersion)" />
+  </ItemGroup>
+  <ItemGroup Label="Transitive security pins">
+    <!-- Older vulnerable version comes in transitively (NU1902/NU1903 during restore). -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(DotNetServicingVersion)" />
+    <!-- Microsoft.AspNetCore.OpenApi 10.0.x references Microsoft.OpenApi 2.0.0 (GHSA-v5pm-xwqc-g5wc, fixed in 2.7.5).
+         Stay on 2.x: 3.x has breaking changes for ASP.NET Core 10. -->
+    <PackageVersion Include="Microsoft.OpenApi" Version="2.12.2" />
+  </ItemGroup>
+  <ItemGroup Label="Azure Functions (isolated worker)">
+    <!-- .NET 10 needs Worker >= 2.50.0 and Worker.Sdk >= 2.0.5 (older SDKs fail with
+         "Invalid combination of TargetFramework and AzureFunctionsVersion"). -->
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.51.0" />
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.0.7" />
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker.Extensions.ServiceBus" Version="5.22.2" />
+  </ItemGroup>
+  <ItemGroup Label="MCP server">
+    <!-- Official C# SDK. Needs Microsoft.Extensions.AI.Abstractions >= 10.11 and Logging.Abstractions >= 10.0.14. -->
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.0.2" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,35 @@
+.answer { display: flex; flex-direction: column; gap: 12px; }
+.meta { display: flex; align-items: center; gap: 10px; }
+.small { font-size: 12px; }
+.text { margin: 0; white-space: pre-wrap; }
+
+.cite {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px;
+  margin: 0 2px; vertical-align: 2px; border-radius: 6px; border: none; cursor: pointer;
+  background: var(--accent-soft); color: var(--accent-strong); font-size: 12px; font-weight: 650;
+}
+.cite:hover, .cite.active { background: var(--accent); color: white; }
+
+.sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sources li {
+  display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 8px; transition: border-color 0.15s, background 0.15s;
+}
+.sources li.active { border-color: var(--accent); background: var(--accent-soft); }
+.num { font-weight: 700; color: var(--accent-strong); }
+.source-title { font-weight: 600; font-size: 14px; }
+blockquote { margin: 6px 0 0; color: var(--muted); font-size: 13px; border-left: 3px solid var(--border); padding-left: 8px; }
+
+.feedback { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+.feedback .btn.on { background: var(--accent-soft); border-color: var(--accent); }
+.thanks { color: var(--ok); font-size: 14px; }
+
+.correction { display: flex; flex-direction: column; gap: 10px; background: var(--hover); padding: 12px; border-radius: 8px; }
+.correction label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; }
+.correction textarea { resize: vertical; }
+fieldset { border: none; padding: 0; margin: 0; }
+legend { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+.doc-options { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.doc-option { display: flex; flex-direction: row !important; align-items: center; gap: 6px; font-weight: 400 !important; }
+.privacy { margin: 0; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
